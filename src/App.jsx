@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Route, useParams, Routes } from 'react-router-dom';
+import React from 'react';
+import { BrowserRouter, useMatch, useLocation } from 'react-router-dom';
 import Header from './Header';
 import LangSelect from './LangSelect';
 import Slide from './Slide';
+import { examples } from './examples';
+import { validSlide } from './validSlide.js';
 import Footer from './Footer';
 
 
@@ -23,33 +25,26 @@ function getDisplayName(lang) {
  * the correct content.
  */
 function App() {
-  const [lang, setLang] = useState(null);
-
-  return (
-    <Router>
-      <div className="main">
-        <Header lang={lang} getDisplayName={getDisplayName} />
-        <LangSelect lang={lang} onLangSelect={(selectedLang) => setLang(selectedLang)} getDisplayName={getDisplayName} />
-        <Routes>
-          <Route path="/:lang/:slideNum" element={<SlideWrapper setSelectedLang={setLang} />} />
-        </Routes>
-      </div>
-      <Footer />
-    </Router>
-  );
+  return <BrowserRouter><Page /></BrowserRouter>;
 }
 
+function Page() {
+  const match = useMatch('/:lang/:slideNum');
+  const { pathname } = useLocation();
+  const { lang, slideNum } = match?.params || {};
+  const selected = validSlide(examples, lang, slideNum) ? lang : null;
 
-function SlideWrapper({ setSelectedLang }) {
-  const { lang, slideNum } = useParams();
-  const [currentSlideNum, setCurrentSlideNum] = useState(parseInt(slideNum, 10));
-
-  useEffect(() => {
-    setSelectedLang(lang);
-    setCurrentSlideNum(parseInt(slideNum, 10)); 
-  }, [lang, slideNum, setSelectedLang]);
-
-  return <Slide slideNum={currentSlideNum} setSlideNum={setCurrentSlideNum} selectedLang={lang} />;
+  return (
+    <>
+      <div className="main">
+        <Header lang={selected} getDisplayName={getDisplayName} />
+        {selected === null && pathname !== '/' && <p>Example not found. Choose a language below.</p>}
+        <LangSelect lang={selected} getDisplayName={getDisplayName} />
+        {selected !== null && <Slide slideNum={Number(slideNum)} selectedLang={selected} />}
+      </div>
+      <Footer />
+    </>
+  );
 }
 
 export default App;

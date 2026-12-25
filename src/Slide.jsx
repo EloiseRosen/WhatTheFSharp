@@ -9,15 +9,8 @@ import SlideNav from './SlideNav';
 /**
  * The Slide component displays the code example, with syntax highlighting.
  */
-function Slide({ slideNum, setSlideNum, selectedLang }) {
+function Slide({ slideNum, selectedLang }) {
   const examplesForLang = examples[selectedLang];
-
-  // When we're switching languages, changing the slideNum to 1 might not happen before
-  // we try to access the code example for slideNum. Instead of throwing an error, chill 
-  // for a sec and Slide will re-render after slideNum has finished updating.
-  if (!examplesForLang[slideNum - 1]) {
-    return null;
-  }
 
   return (
     <>
@@ -38,7 +31,6 @@ function Slide({ slideNum, setSlideNum, selectedLang }) {
 
       <SlideNav 
         slideNum={slideNum} 
-        setSlideNum={setSlideNum} 
         totalSlides={examplesForLang.length} 
         lang={selectedLang} 
         runLink={examplesForLang[slideNum - 1]['runLink']} 
