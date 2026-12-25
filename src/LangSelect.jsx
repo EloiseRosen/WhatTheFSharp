@@ -72,7 +72,6 @@ function LangSelect(props) {
    * Handle when user selects a new language.
    */
   function handleLangSelect(language) {
-    props.onLangSelect(language);
     setIsOpen(false);
     navigate(`/${language}/1`);
   }
